@@ -1,0 +1,50 @@
+{
+ "upstream": "https://github.com/Niko1221/Strata",
+ "archs": [
+  "gfx1201",
+  "gfx1031"
+ ],
+ "rocm": "/opt/rocm",
+ "models": "~/models",
+ "official_components": "~/.local/share/strata/components",
+ "build_jobs": 10,
+ "min_available_gib": 10,
+ "max_swapout_mib": 256,
+ "max_new_misses": 0,
+ "soak_minutes_min": 10,
+ "families": {
+  "nemochonk": {
+   "program": "strata-nemochonk-pr",
+   "cmake": "engine/src/nemochonk/hip",
+   "cmake_arch": "NC_HIP_ARCH",
+   "sources": [
+    "engine/src/nemochonk",
+    "engine/include",
+    "engine/src/spec",
+    "engine/src/quant",
+    ":!engine/src/nemochonk/ncx",
+    ":!engine/src/nemochonk/pack"
+   ],
+   "needs_flags": [
+    "--peer-device",
+    "--mtp-gguf",
+    "--mmproj",
+    "--expert-profile"
+   ],
+   "base_profile": "examples/nemochonk-mxfp4.json",
+   "port": 8095,
+   "dual_args": [
+    "--promote",
+    "64"
+   ],
+   "replace_args": {},
+   "env": {
+    "HIP_VISIBLE_DEVICES": "0,1"
+   },
+   "small_pages": true,
+   "max_swapout_mib": 256,
+   "memory_high_gib": 46,
+   "long_tokens": 340000
+  }
+ }
+}

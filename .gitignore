@@ -1,0 +1,6 @@
+work/
+engines/
+state/
+__pycache__/
+*.o
+local.json
