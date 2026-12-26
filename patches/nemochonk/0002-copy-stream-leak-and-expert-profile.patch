@@ -1,0 +1,72 @@
+diff --git a/engine/src/nemochonk/nc_engine.cu b/engine/src/nemochonk/nc_engine.cu
+index 5229cb2..b17bd3c 100644
+--- a/engine/src/nemochonk/nc_engine.cu
++++ b/engine/src/nemochonk/nc_engine.cu
+@@ -4251,6 +4251,32 @@ void NcEngine::reset_state() {
+     }
+ }
+ 
++// The runtime frees a finished command only when something waits for its stream, and nothing ever waited for copy_stream (the expert promotions):
++// every request left about 4 MiB of host memory behind (Strata-Hetero-Bridge local patch, measured 2026-12-25).
++void NcEngine::drain() {
++    if (!impl_) return;
++    for (auto& g : impl_->gpus) {
++        cudaSetDevice(g.dev_id);
++        if (g.copy_stream) cudaStreamSynchronize(g.copy_stream);
++    }
++}
++
++// unload() saves which experts were used, but a server is ended by a signal and never gets there. The same merge, from the server: what the file held
++// when this run began, aged once, plus everything since; so saving often does not age it more.
++void NcEngine::save_expert_profile() {
++    if (!impl_ || impl_->eprof_path.empty() || cfg_.num_moe_layers <= 0) return;
++    const size_t E = (size_t)cfg_.num_experts;
++    std::vector<uint64_t> merged((size_t)cfg_.num_moe_layers * E, 0);
++    if (impl_->eprof_counts.size() == merged.size()) for (size_t i = 0; i < merged.size(); ++i) merged[i] = impl_->eprof_counts[i] * 7u / 8u;
++    size_t moe = 0;
++    for (const auto& bw : impl_->blocks) {
++        if (bw.spec.ffn != FfnKind::MOE) continue;
++        if (moe < (size_t)cfg_.num_moe_layers && bw.moe.profile_hits.size() == E) for (size_t e = 0; e < E; ++e) merged[moe * E + e] += bw.moe.profile_hits[e];
++        moe++;
++    }
++    Impl::write_eprof_file(impl_->eprof_path, cfg_.num_moe_layers, cfg_.num_experts, merged);
++}
++
+ bool NcEngine::save_prefix_checkpoint() {
+     std::string err;
+     if (cur_pos_ <= 0 || (int)active_tokens_.size() != cur_pos_) return false;
+diff --git a/engine/src/nemochonk/nc_engine.hpp b/engine/src/nemochonk/nc_engine.hpp
+index 4995259..4b02c6a 100644
+--- a/engine/src/nemochonk/nc_engine.hpp
++++ b/engine/src/nemochonk/nc_engine.hpp
+@@ -392,6 +392,8 @@ public:
+     const NcStats& stats() const { return stats_; }
+     void reset_stats() { stats_.reset(); }
+     int cur_pos() const { return cur_pos_; }
++    void drain();                      // let the runtime free the finished commands of the copy stream
++    void save_expert_profile();        // write the expert use of this run to --expert-profile
+     std::function<bool()> on_chunk;    // called before each prompt chunk (more than 6 tokens); false stops the prompt there
+     int max_ctx() const { return opts_.max_ctx; }
+     int max_chunk() const { return opts_.max_chunk; }
+diff --git a/engine/src/nemochonk/nc_http_server.hpp b/engine/src/nemochonk/nc_http_server.hpp
+index a627ced..2cbdbad 100644
+--- a/engine/src/nemochonk/nc_http_server.hpp
++++ b/engine/src/nemochonk/nc_http_server.hpp
+@@ -877,6 +877,8 @@ inline int run_openai_http_server(NcEngine& eng,
+         }
+     }).detach();
+ 
++    const int64_t profile_ms = 1000LL * nc_env_int("STRATA_NC_PROFILE_SAVE_S", 600);     // 0: only a clean exit saves it, as before
++    int64_t t_profile = NcLive::now_ms();
+     for (;;) {
+         live.set_phase(NcLive::IDLE);
+         eng.on_chunk = nullptr;
+@@ -1458,6 +1460,8 @@ inline int run_openai_http_server(NcEngine& eng,
+         }
+ 
+         live.gen_n = gen_cnt;
++        eng.drain();
++        if (profile_ms > 0 && NcLive::now_ms() - t_profile >= profile_ms) { t_profile = NcLive::now_ms(); eng.save_expert_profile(); }
+         if (NcProf::on()) {
+             std::string pf = ev_id + ",\"steps\":" + std::to_string(st.mtp_steps);
+             for (int i = 0; i < NcProf::N; ++i) pf += std::string(",\"") + NcProf::name(i) + "_ms\":" + std::to_string(st.prof.ns[i] / 1e6);

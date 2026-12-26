@@ -1,0 +1,210 @@
+diff --git a/engine/src/nemochonk/nc_engine.cu b/engine/src/nemochonk/nc_engine.cu
+index b17bd3cc6..0e4888797 100644
+--- a/engine/src/nemochonk/nc_engine.cu
++++ b/engine/src/nemochonk/nc_engine.cu
+@@ -953,6 +953,43 @@ struct NcEngine::Impl {
+     static constexpr size_t kMaxCheckpoints = 4;
+     std::vector<PrefixCheckpoint> checkpoints;
+     NcPrefixKvTracker prefix_kv;
++
++    struct ParkedChat {
++        std::vector<int> kv_tokens, mtp_tokens;      // what the rows hold; both start at position 0
++        std::vector<uint8_t> rows;                   // for each DSA block, then MTP: K rows, V rows, indexer rows
++        std::vector<PrefixCheckpoint> checkpoints;
++        size_t bytes() const {
++            size_t n = rows.size() + (kv_tokens.size() + mtp_tokens.size()) * sizeof(int);
++            for (const auto& c : checkpoints) {
++                n += (c.tokens.size() + c.mtp_tokens.size()) * sizeof(int) + c.saved_last_h.size() * 2;
++                for (const auto& s : c.gdp) n += s.q_conv.size() + s.k_conv.size() + s.v_conv.size() + s.ssm.size();
++            }
++            return n;
++        }
++    };
++    std::vector<ParkedChat> parked;                  // least recently used first
++
++    // Copies the first `n` rows of every trunk KV cache and the first `n_mtp` of the MTP one between VRAM and `rows`, and waits for them.
++    bool copy_kv_rows(const NcConfig& cfg, std::vector<uint8_t>& rows, int n, int n_mtp, bool to_host) {
++        const size_t kv_b = nc_kv_row_bytes(cfg.head_dim, opts_kv_type), ix_b = (size_t)cfg.dsa_head_dim * 2;
++        const size_t want = (2 * kv_b + ix_b) * (dsa_caches.size() * (size_t)n + (mtp.loaded ? (size_t)n_mtp : 0));
++        if (to_host) rows.resize(want);
++        if (rows.size() != want) return false;
++        size_t off = 0; bool ok = true;
++        auto one = [&](GpuCtx& g, DsaCache& dc, size_t t) {
++            ok = ok && cudaSetDevice(g.dev_id) == cudaSuccess;
++            for (auto [p, b] : {std::pair<void*, size_t>{dc.k_cache, kv_b}, {dc.v_cache, kv_b}, {(void*)dc.idx_k_cache, ix_b}}) {
++                if (ok && t > 0) ok = (to_host ? cudaMemcpyAsync(rows.data() + off, p, t * b, cudaMemcpyDeviceToHost, g.stream)
++                                               : cudaMemcpyAsync(p, rows.data() + off, t * b, cudaMemcpyHostToDevice, g.stream)) == cudaSuccess;
++                off += t * b;
++            }
++        };
++        for (auto& bw : blocks) if (bw.spec.mixer != MixerKind::GDP) one(gpus[(size_t)bw.gpu_slot], dsa_caches[(size_t)bw.spec.dsa_idx], (size_t)n);
++        if (mtp.loaded) one(gpus[(size_t)mtp.gpu_slot], mtp.cache, (size_t)n_mtp);
++        for (auto& g : gpus) ok = (cudaSetDevice(g.dev_id) == cudaSuccess && cudaStreamSynchronize(g.stream) == cudaSuccess) && ok;
++        return ok;
++    }
++    NcKvType opts_kv_type = NcKvType::BF16;
+     std::unique_ptr<strata::spec::SuffixDrafter> suffix_drafter;
+     size_t suffix_synced_len = 0;
+     double mtp_accept_ema = 0.70;
+@@ -3132,6 +3169,7 @@ void NcEngine::unload() {
+     impl_->has_mtp_gguf = false;
+     impl_->mtp_gguf_bpref.clear();
+     impl_->checkpoints.clear();
++    impl_->parked.clear();
+     impl_->prefix_kv.clear();
+     cur_pos_ = 0;
+     active_tokens_.clear();
+@@ -3597,6 +3635,7 @@ bool NcEngine::load(const NcEngineOpts& opts, std::string& err) {
+     impl_->blocks.resize((size_t)n_blocks);
+     impl_->gdp_states.resize((size_t)cfg_.num_gdp_layers);
+     impl_->dsa_caches.resize((size_t)cfg_.num_dsa_layers);
++    impl_->opts_kv_type = opts.kv_type;
+     size_t total_ram_bytes = 0;
+ 
+     for (int b = 0; b < n_blocks; ++b) {
+@@ -4345,8 +4384,82 @@ bool NcEngine::save_prefix_checkpoint() {
+     return true;
+ }
+ 
++void NcEngine::park_chat(const int* next_ids, int next_len) {
++    static const size_t budget = [] { const char* s = std::getenv("STRATA_NC_PARK_MIB"); return (size_t)std::max(0, (s && *s) ? std::atoi(s) : 2048) << 20; }();
++    constexpr int kMinLoss = 2048;                                // fewer tokens than this are read again in a few seconds
++    constexpr size_t kKeepFree = 10ULL << 30;                     // RAM the rest of the PC keeps
++    park_info_ = ParkInfo{};
++    auto& P = impl_->parked;
++    auto done = [&] { park_info_.chats = (int)P.size(); size_t b = 0; for (const auto& c : P) b += c.bytes(); park_info_.mib = (double)b / (1024.0 * 1024.0); };
++    if (budget == 0 || opts_.elastic) return;
++    const auto t0 = std::chrono::steady_clock::now();
++    const auto& kv = impl_->prefix_kv.kv_tokens;
++    int keep = 0;                                                 // what the next prompt shares with the KV stays where it is
++    while (next_ids && keep < next_len && keep < (int)kv.size() && kv[(size_t)keep] == next_ids[keep]) ++keep;
++    auto deepest = [&] { int d = 0; for (const auto& c : impl_->checkpoints) if (impl_->prefix_kv.checkpoint_valid(c, impl_->mtp.loaded)) d = std::max(d, c.pos); return d; };
++    int n = deepest();
++    if (cur_pos_ - std::max(n, keep) >= kMinLoss && save_prefix_checkpoint()) n = deepest();      // e.g. a prompt cancelled half-way
++    if (n - keep < kMinLoss) { done(); return; }
++
++    Impl::ParkedChat c;
++    for (const auto& k : impl_->checkpoints) if (impl_->prefix_kv.checkpoint_valid(k, impl_->mtp.loaded)) c.checkpoints.push_back(k);
++    int n_mtp = 0;
++    for (const auto& k : c.checkpoints) n_mtp = std::max(n_mtp, k.mtp_pos);
++    c.kv_tokens.assign(kv.begin(), kv.begin() + n);
++    c.mtp_tokens.assign(impl_->prefix_kv.mtp_kv_tokens.begin(), impl_->prefix_kv.mtp_kv_tokens.begin() + n_mtp);
++    // an older state of the same conversation is of no use any more
++    P.erase(std::remove_if(P.begin(), P.end(), [&](const Impl::ParkedChat& o) {
++        return o.kv_tokens.size() <= c.kv_tokens.size() && std::equal(o.kv_tokens.begin(), o.kv_tokens.end(), c.kv_tokens.begin()); }), P.end());
++    const size_t need = c.bytes() + (2 * nc_kv_row_bytes(cfg_.head_dim, impl_->opts_kv_type) + (size_t)cfg_.dsa_head_dim * 2) * (impl_->dsa_caches.size() * (size_t)n + (size_t)n_mtp);
++    auto room = [&] {
++        size_t used = 0; for (const auto& o : P) used += o.bytes();
++        size_t avail = SIZE_MAX;
++        std::ifstream f("/proc/meminfo"); std::string k; size_t v = 0; std::string u;
++        while (f >> k >> v) { std::getline(f, u); if (k == "MemAvailable:") { avail = v << 10; break; } }
++        return used + need <= budget && avail >= kKeepFree + need;
++    };
++    auto wanted = [&](const Impl::ParkedChat& o) {                // the next prompt goes on from this one: do not drop it to make room
++        for (const auto& k : o.checkpoints) if (next_ids && k.pos > keep && k.pos <= next_len && std::equal(k.tokens.begin(), k.tokens.end(), next_ids)) return true;
++        return false;
++    };
++    while (!room()) {
++        auto it = std::find_if(P.begin(), P.end(), [&](const Impl::ParkedChat& o) { return !wanted(o); });
++        if (it == P.end()) break;
++        P.erase(it);
++    }
++    if (room() && impl_->copy_kv_rows(cfg_, c.rows, n, n_mtp, true)) { P.push_back(std::move(c)); park_info_.saved_n = n; }
++    park_info_.ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
++    done();
++}
++
++// Brings a parked conversation back when it holds more of this prompt than the KV in VRAM does (`live_n` tokens).
++bool NcEngine::unpark_chat(const int* token_ids, int max_match, int live_n, std::string& err) {
++    auto& P = impl_->parked;
++    int best = -1, best_n = live_n + 256;
++    for (size_t i = 0; i < P.size(); ++i)
++        for (const auto& c : P[i].checkpoints)
++            if (c.pos > best_n && c.pos <= max_match && std::equal(c.tokens.begin(), c.tokens.end(), token_ids)) { best = (int)i; best_n = c.pos; }
++    if (best < 0) return true;
++    const auto t0 = std::chrono::steady_clock::now();
++    Impl::ParkedChat c = std::move(P[(size_t)best]);
++    P.erase(P.begin() + best);
++    impl_->checkpoints.clear();
++    impl_->prefix_kv.clear();                                     // from here on the VRAM holds neither conversation
++    if (!impl_->copy_kv_rows(cfg_, c.rows, (int)c.kv_tokens.size(), (int)c.mtp_tokens.size(), false)) { err = "could not bring a parked conversation back"; reset_state(); return false; }
++    impl_->prefix_kv.kv_tokens = std::move(c.kv_tokens);
++    impl_->prefix_kv.mtp_kv_tokens = std::move(c.mtp_tokens);
++    impl_->checkpoints = std::move(c.checkpoints);
++    active_tokens_.clear(); cur_pos_ = 0;                         // reuse_prefix sets them from the checkpoint it picks
++    park_info_.restored_n = best_n;
++    park_info_.ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
++    size_t left = 0; for (const auto& o : P) left += o.bytes();
++    park_info_.chats = (int)P.size(); park_info_.mib = (double)left / (1024.0 * 1024.0);
++    return true;
++}
++
+ int NcEngine::reuse_prefix(const int* token_ids, int prompt_len, std::string& err) {
+     (void)err;
++    park_info_ = ParkInfo{};
+     if (!token_ids || prompt_len <= 1) {
+         reset_state();
+         return 0;
+@@ -4370,6 +4483,12 @@ int NcEngine::reuse_prefix(const int* token_ids, int prompt_len, std::string& er
+         if (match) return cur_pos_;
+     }
+ 
++    park_chat(token_ids, max_match);
++    {
++        const int live = impl_->prefix_kv.find_best_checkpoint_idx(token_ids, max_match, impl_->mtp.loaded, impl_->checkpoints);
++        if (!unpark_chat(token_ids, max_match, live >= 0 ? impl_->checkpoints[(size_t)live].pos : 0, err)) return -1;
++    }
++
+     // Search saved checkpoints for longest matching prefix <= max_match whose physical DSA & MTP KV is intact
+     const int best_idx = impl_->prefix_kv.find_best_checkpoint_idx(
+         token_ids, max_match, impl_->mtp.loaded, impl_->checkpoints);
+diff --git a/engine/src/nemochonk/nc_engine.hpp b/engine/src/nemochonk/nc_engine.hpp
+index 4b02c6ad7..c55a8e9d9 100644
+--- a/engine/src/nemochonk/nc_engine.hpp
++++ b/engine/src/nemochonk/nc_engine.hpp
+@@ -341,6 +341,13 @@ public:
+     // Snapshot current KV+GDP state at cur_pos() into the prefix checkpoint ring (up to 4).
+     bool save_prefix_checkpoint();
+ 
++    // Conversations parked in host RAM (Strata-Hetero-Bridge local patch). There is one KV in VRAM: before another conversation overwrites it, its rows
++    // and checkpoints are copied out, and they come back when that conversation goes on. STRATA_NC_PARK_MIB: their budget (default 2048, 0 = off).
++    // Without --elastic only. `next_ids` is the prompt about to run (null: one that keeps nothing).
++    void park_chat(const int* next_ids, int next_len);
++    struct ParkInfo { int saved_n = 0, restored_n = 0, chats = 0; double ms = 0.0, mib = 0.0; };
++    const ParkInfo& park_info() const { return park_info_; }      // of the last request
++
+     // Reuse the longest matching KV+GDP prefix for `token_ids[0..prompt_len)` (always leaving >= 1
+     // token to evaluate for logits). Restores GDP state from a checkpoint if needed, or resets to 0.
+     // Returns the number of reused prefix tokens P in [0, max(0, prompt_len - 1)].
+@@ -414,6 +421,8 @@ private:
+     NcPlacementSummary placement_;
+     NcStats stats_;
+     int cur_pos_ = 0;
++    ParkInfo park_info_;
++    bool unpark_chat(const int* token_ids, int max_match, int live_n, std::string& err);
+     std::vector<int> active_tokens_;
+ };
+ 
+diff --git a/engine/src/nemochonk/nc_http_server.hpp b/engine/src/nemochonk/nc_http_server.hpp
+index 2cbdbadff..50da2fc0b 100644
+--- a/engine/src/nemochonk/nc_http_server.hpp
++++ b/engine/src/nemochonk/nc_http_server.hpp
+@@ -1015,7 +1015,7 @@ inline int run_openai_http_server(NcEngine& eng,
+         // Pictures are not in prompt_ids, so a reused text prefix would skip them (the image path needs cache_n == 0): start a picture request fresh (#11017).
+         const int cache_n = nc_http_should_reuse_prefix(has_images)
+                                 ? eng.reuse_prefix(prompt_ids.data(), (int)prompt_ids.size(), err)
+-                                : (eng.reset_state(), 0);
++                                : (eng.park_chat(nullptr, 0), eng.reset_state(), 0);
+         if (cache_n < 0) {
+             send_json_response(cli, 500, "Internal Server Error", "{\"error\":{\"message\":\"" + json_escape(err) + "\",\"type\":\"server_error\"}}", cors_hdrs);
+             nc_close_sock(cli);
+@@ -1024,6 +1024,9 @@ inline int run_openai_http_server(NcEngine& eng,
+         const int delta_n = (int)prompt_ids.size() - cache_n;
+         const std::string ev_id = "\"id\":" + std::to_string(req_counter);
+         live.cache_n = cache_n;
++        if (const auto& pk = eng.park_info(); pk.saved_n > 0 || pk.restored_n > 0)
++            live.event("cache_lookup", "\"id\":" + std::to_string(req_counter) + ",\"cache_n\":" + std::to_string(cache_n) + ",\"parked_n\":" + std::to_string(pk.saved_n) + ",\"restored_n\":" +
++                       std::to_string(pk.restored_n) + ",\"ms\":" + std::to_string(pk.ms) + ",\"parked_chats\":" + std::to_string(pk.chats) + ",\"parked_mib\":" + std::to_string(pk.mib));
+         live.event("request_start", ev_id + ",\"stream\":" + (stream ? "true" : "false") + ",\"prompt_n\":" + std::to_string(prompt_ids.size()) +
+                    ",\"cache_n\":" + std::to_string(cache_n) + ",\"new_n\":" + std::to_string(delta_n) + ",\"max_tokens\":" + std::to_string(max_tokens) +
+                    ",\"tools\":" + (tools_json.empty() ? "false" : "true") + ",\"images\":" + std::to_string(image_urls.size()) +

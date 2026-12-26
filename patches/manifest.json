@@ -1,0 +1,56 @@
+{
+ "nemochonk": [
+  {
+   "id": "0001-server-status-telemetry",
+   "purpose": "The HTTP server answers /health, /v1/models and /status while a request runs; bounded queue, client disconnects noticed, SSE heartbeats, numeric events, stall diagnosis",
+   "files": [
+    "engine/src/nemochonk/nc_engine.cu",
+    "engine/src/nemochonk/nc_engine.hpp",
+    "engine/src/nemochonk/nc_http_server.hpp",
+    "engine/src/nemochonk/nc_live.hpp"
+   ],
+   "applies_to": [
+    "v0.2.42",
+    "v0.2.43",
+    "v0.2.44"
+   ],
+   "acceptance": "GET /status answers in under 1 s while a long prompt is read; probes/validate.py; probes/soak.py",
+   "remove_when": "the official strata-nemochonk-pr server answers while busy",
+   "upstream_alternative": "strata-nemochonk (NCX) runs behind Strata's own server, which already does this"
+  },
+  {
+   "id": "0002-copy-stream-leak-and-expert-profile",
+   "purpose": "Synchronises copy_stream so that HIP frees its finished commands (about 4 MiB of RAM per request otherwise); saves the use of experts every 10 minutes",
+   "files": [
+    "engine/src/nemochonk/nc_engine.cu",
+    "engine/src/nemochonk/nc_engine.hpp",
+    "engine/src/nemochonk/nc_http_server.hpp"
+   ],
+   "applies_to": [
+    "v0.2.42",
+    "v0.2.43",
+    "v0.2.44"
+   ],
+   "acceptance": "process RAM grows less than 0.5 MiB per request over 80 requests (probes/soak.py)",
+   "remove_when": "upstream synchronises that stream",
+   "upstream_alternative": "none in strata-nemochonk-pr"
+  },
+  {
+   "id": "0003-park-conversations-in-ram",
+   "purpose": "Keeps the KV of the conversations left aside in RAM and brings it back instead of reading them again",
+   "files": [
+    "engine/src/nemochonk/nc_engine.cu",
+    "engine/src/nemochonk/nc_engine.hpp",
+    "engine/src/nemochonk/nc_http_server.hpp"
+   ],
+   "applies_to": [
+    "v0.2.42",
+    "v0.2.43",
+    "v0.2.44"
+   ],
+   "acceptance": "returning to a 27K-token chat reads under 100 new tokens and still knows its content",
+   "remove_when": "upstream has a conversation cache for strata-nemochonk-pr",
+   "upstream_alternative": "NCX: --conversation-cache-mib"
+  }
+ ]
+}
