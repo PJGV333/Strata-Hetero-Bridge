@@ -1,0 +1,8 @@
+{
+ "arm": "one",
+ "when": "2026-12-24 03:45:34",
+ "error": "stopped by the guard: 10.0 GiB available, 105 MiB swapped out",
+ "rss_gib": null,
+ "min_available_gib": 10.0,
+ "swapout_mib": 105
+}

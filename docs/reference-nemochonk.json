@@ -1,0 +1,178 @@
+{
+ "from": "motor de Hetero-Lab, 24-12-2026, una pasada",
+ "passed": true,
+ "items": {
+  "ar_mul": {
+   "ok": false,
+   "text": "14348831"
+  },
+  "ar_div": {
+   "ok": true,
+   "text": "26693"
+  },
+  "ar_mod": {
+   "ok": false,
+   "text": "0"
+  },
+  "ar_sum": {
+   "ok": false,
+   "text": "1800"
+  },
+  "ar_frac": {
+   "ok": true,
+   "text": "0.7917"
+  },
+  "ar_pow": {
+   "ok": true,
+   "text": "1099511627776"
+  },
+  "ar_sqrt": {
+   "ok": true,
+   "text": "1234"
+  },
+  "ar_series": {
+   "ok": true,
+   "text": "3126250"
+  },
+  "sci_molar": {
+   "ok": true,
+   "text": "98.08"
+  },
+  "sci_ke": {
+   "ok": true,
+   "text": "300000"
+  },
+  "sci_gas": {
+   "ok": false,
+   "text": "249420"
+  },
+  "sci_ohm": {
+   "ok": false,
+   "text": "6"
+  },
+  "sci_freefall": {
+   "ok": false,
+   "text": "0.00"
+  },
+  "sci_light": {
+   "ok": true,
+   "text": "599584.916"
+  },
+  "sci_halflife": {
+   "ok": true,
+   "text": "100"
+  },
+  "sci_celsius": {
+   "ok": true,
+   "text": "37.0"
+  },
+  "code_prime": {
+   "ok": true,
+   "text": "```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    i = 3\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 2\n    return True\n```"
+  },
+  "code_rle": {
+   "ok": true,
+   "text": "```python\ndef rle(s):\n    if not s:\n        return \"\"\n    result = []\n    count = 1\n    for i in range(1, len(s)):\n        if s[i] == s[i - 1]:\n            count += 1\n        else:\n            result.append(s[i - 1] + str(count))\n            count = 1\n    result.append(s[-1] + str(count))\n    return"
+  },
+  "code_roman": {
+   "ok": true,
+   "text": "```python\ndef to_roman(n):\n    if not isinstance(n, int) or not 1 <= n <= 3999:\n        raise ValueError(\"n must be an integer between 1 and 3999\")\n\n    values = [\n        (1000, \"M\"),\n        (900, \"CM\"),\n        (500, \"D\"),\n        (400, \"CD\"),\n        (100, \"C\"),\n        (90, \"XC\"),\n        (50, "
+  },
+  "code_paren": {
+   "ok": true,
+   "text": "```python\ndef balanced(s):\n    stack = []\n    pairs = {')': '(', ']': '[', '}': '{'}\n    for ch in s:\n        if ch in '([{':\n            stack.append(ch)\n        elif ch in ')]}':\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return not stack\n```"
+  },
+  "code_flatten": {
+   "ok": true,
+   "text": "```python\ndef flatten(x):\n    result = []\n    for item in x:\n        if isinstance(item, list):\n            result.extend(flatten(item))\n        else:\n            result.append(item)\n    return result\n```"
+  },
+  "code_topk": {
+   "ok": true,
+   "text": "```python\ndef top_words(text, k):\n    from collections import Counter\n\n    words = text.lower().split()\n    counts = Counter(words)\n    sorted_words = sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n    return [word for word, _ in sorted_words[:k]]\n```"
+  },
+  "code_merge": {
+   "ok": true,
+   "text": "```python\ndef merge_intervals(iv):\n    if not iv:\n        return []\n\n    intervals = sorted((start, end) for start, end in iv)\n    merged = [list(intervals[0])]\n\n    for start, end in intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n"
+  },
+  "code_binsearch": {
+   "ok": true,
+   "text": "```python\ndef lower_bound(a, x):\n    lo, hi = 0, len(a)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n```"
+  },
+  "rs_divisible": {
+   "ok": true,
+   "text": "467"
+  },
+  "rs_zeros": {
+   "ok": true,
+   "text": "24"
+  },
+  "rs_digits": {
+   "ok": true,
+   "text": "31"
+  },
+  "rs_trains": {
+   "ok": true,
+   "text": "2"
+  },
+  "rs_handshakes": {
+   "ok": true,
+   "text": "253"
+  },
+  "long_4k": {
+   "ok": true,
+   "text": "5324"
+  },
+  "long_16k": {
+   "ok": true,
+   "text": "3368 + 3908 = 7276"
+  },
+  "long_30k": {
+   "ok": true,
+   "text": "5625 + 4597 = 10222"
+  },
+  "tool_weather": {
+   "ok": true,
+   "text": "[{'id': 'call_nc_45_0', 'type': 'function', 'function': {'name': 'get_weather', 'arguments': '{\"city\": \"Lima\", \"unit\": \"celsius\"}'}}]"
+  },
+  "tool_calc": {
+   "ok": true,
+   "text": "[{'id': 'call_nc_46_0', 'type': 'function', 'function': {'name': 'calculator', 'arguments': '{\"expression\": \"17 * 23 + 5\"}'}}]"
+  },
+  "tool_pick": {
+   "ok": true,
+   "text": "[{'id': 'call_nc_47_0', 'type': 'function', 'function': {'name': 'read_file', 'arguments': '{\"path\": \"src/main.py\"}'}}]"
+  },
+  "tool_think": {
+   "ok": true,
+   "text": "[{'id': 'call_nc_48_0', 'type': 'function', 'function': {'name': 'calculator', 'arguments': '{\"expression\": \"2**20 - 12345\"}'}}]"
+  },
+  "tool_result": {
+   "ok": true,
+   "text": "7"
+  },
+  "json_object": {
+   "ok": false,
+   "text": "HTTP 400: {\"error\":{\"message\":\"response_format is not supported by standalone --port; use serve.server for structured outputs\",\"type\":\"invalid_request_error\"}}"
+  },
+  "json_primes": {
+   "ok": false,
+   "text": "HTTP 400: {\"error\":{\"message\":\"response_format is not supported by standalone --port; use serve.server for structured outputs\",\"type\":\"invalid_request_error\"}}"
+  },
+  "json_schema": {
+   "ok": false,
+   "text": "HTTP 400: {\"error\":{\"message\":\"response_format is not supported by standalone --port; use serve.server for structured outputs\",\"type\":\"invalid_request_error\"}}"
+  },
+  "vision_circle": {
+   "ok": true,
+   "text": "Circle, red"
+  },
+  "vision_square": {
+   "ok": true,
+   "text": "Square, blue"
+  },
+  "vision_triangle": {
+   "ok": true,
+   "text": "Triangle green"
+  }
+ }
+}

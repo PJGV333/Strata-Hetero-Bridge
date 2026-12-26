@@ -1,0 +1,335 @@
+{
+ "arm": "off",
+ "when": "2026-12-24 03:49:15",
+ "load_s": 197,
+ "desk_load": {
+  "seconds": 196,
+  "late": 2,
+  "worst_ms": 50.37
+ },
+ "prefill": [
+  [
+   6500,
+   587
+  ],
+  [
+   13374,
+   606
+  ],
+  [
+   9044,
+   590
+  ]
+ ],
+ "decode": [
+  [
+   "day",
+   300,
+   46.2,
+   "# Cómo funciona un frigorífico y por qué gasta más en verano\n\n## 1. Principio básico: el ciclo de refrigeración\n\nUn frigorífico no \"produce frío\", sino que **extrae calor** del interior y lo expulsa a"
+  ],
+  [
+   "day",
+   300,
+   60.8,
+   "# LRU Cache with Time-to-Live (TTL)\n\nHere's a complete implementation using a doubly-linked list for O(1) LRU operations and a heap for efficient TTL expiration.\n\n## Implementation\n\n```python\nimport h"
+  ],
+  [
+   "day",
+   300,
+   57.9,
+   "# Problema: Alcance de dos trenes\n\n## Datos del problema\n\n- **Tren 1:** Sale a las 9:15 a 80 km/h\n- **Tren 2:** Sale a las 10:00 a 110 km/h\n- Ambos viajan por la **misma vía** (el segundo persigue al "
+  ],
+  [
+   "day",
+   300,
+   47.9,
+   "# The Lighthouse Keeper's Letter\n\nOld Elias had kept the lighthouse at Grey Point for forty-three years, and in all that time, the sea had never given him anything but salt and storms.\n\nUntil the morn"
+  ],
+  [
+   "tech",
+   300,
+   63.2,
+   "# LRU Cache Implementation with Tests\n\nHere's a complete LRU (Least Recently Used) cache implementation in Python with comprehensive tests:\n\n## LRU Cache Class\n\n```python\nclass Node:\n    \"\"\"Doubly lin"
+  ],
+  [
+   "tech",
+   300,
+   51.8,
+   "# B-Tree Insertion: Step-by-Step\n\n## Setup: The Rules\n\nBefore diving in, remember the key properties that govern insertion:\n\n- **Order m**: Each node holds at most **m−1 keys** and **m children**\n- **"
+  ],
+  [
+   "tech",
+   300,
+   61.9,
+   "# C Function to Parse an INI File\n\nHere's a complete implementation that parses INI files with support for sections, key-value pairs, comments, and whitespace handling:\n\n```c\n#include <stdio.h>\n#inclu"
+  ]
+ ],
+ "items": {
+  "ar_mul": [
+   false,
+   "14348231"
+  ],
+  "ar_div": [
+   true,
+   "26693"
+  ],
+  "ar_mod": [
+   false,
+   "0"
+  ],
+  "ar_sum": [
+   false,
+   "1800"
+  ],
+  "ar_frac": [
+   true,
+   "0.7917"
+  ],
+  "ar_pow": [
+   true,
+   "1099511627776"
+  ],
+  "ar_sqrt": [
+   true,
+   "1234"
+  ],
+  "ar_series": [
+   true,
+   "3126250"
+  ],
+  "sci_molar": [
+   true,
+   "98.08"
+  ],
+  "sci_ke": [
+   true,
+   "300000"
+  ],
+  "sci_gas": [
+   false,
+   "249420"
+  ],
+  "sci_ohm": [
+   false,
+   "0.5"
+  ],
+  "sci_freefall": [
+   true,
+   "0.5 * 9.81 * 3^2 = 44.145 → 44.15"
+  ],
+  "sci_light": [
+   true,
+   "599584.916"
+  ],
+  "sci_halflife": [
+   true,
+   "100"
+  ],
+  "sci_celsius": [
+   true,
+   "37.0"
+  ],
+  "code_prime": [
+   true,
+   "```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    i = 3\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 2\n    return True\n```"
+  ],
+  "code_rle": [
+   true,
+   "```python\ndef rle(s):\n    if not s:\n        return \"\"\n    result = []\n    count = 1\n    for i in range(1, len(s)):\n        if s[i] == s[i - 1]:\n            count += 1\n        else:\n            result.append(s[i - 1] + str(count))\n            count = 1\n    result.append(s[-1] + str(count))\n    return"
+  ],
+  "code_roman": [
+   true,
+   "```python\ndef to_roman(n):\n    if not isinstance(n, int) or not 1 <= n <= 3999:\n        raise ValueError(\"n must be an integer between 1 and 3999\")\n\n    values = [\n        (1000, \"M\"),\n        (900, \"CM\"),\n        (500, \"D\"),\n        (400, \"CD\"),\n        (100, \"C\"),\n        (90, \"XC\"),\n        (50, "
+  ],
+  "code_paren": [
+   true,
+   "```python\ndef balanced(s):\n    stack = []\n    pairs = {')': '(', ']': '[', '}': '{'}\n    for ch in s:\n        if ch in '([{':\n            stack.append(ch)\n        elif ch in ')]}':\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return not stack\n```"
+  ],
+  "code_flatten": [
+   true,
+   "```python\ndef flatten(x):\n    result = []\n    for item in x:\n        if isinstance(item, list):\n            result.extend(flatten(item))\n        else:\n            result.append(item)\n    return result\n```"
+  ],
+  "code_topk": [
+   true,
+   "```python\ndef top_words(text, k):\n    from collections import Counter\n\n    words = text.lower().split()\n    counts = Counter(words)\n    sorted_words = sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n    return [word for word, _ in sorted_words[:k]]\n```"
+  ],
+  "code_merge": [
+   true,
+   "```python\ndef merge_intervals(iv):\n    if not iv:\n        return []\n\n    intervals = sorted((start, end) for start, end in iv)\n    merged = [list(intervals[0])]\n\n    for start, end in intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n"
+  ],
+  "code_binsearch": [
+   true,
+   "```python\ndef lower_bound(a, x):\n    lo, hi = 0, len(a)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n```"
+  ],
+  "rs_divisible": [
+   true,
+   "467"
+  ],
+  "rs_zeros": [
+   true,
+   "24"
+  ],
+  "rs_digits": [
+   true,
+   "31"
+  ],
+  "rs_trains": [
+   true,
+   "2"
+  ],
+  "rs_handshakes": [
+   true,
+   "253"
+  ],
+  "long_4k": [
+   true,
+   "5324"
+  ],
+  "long_16k": [
+   true,
+   "3368 + 3908 = 7276"
+  ],
+  "long_30k": [
+   true,
+   "5625 + 4597 = 10222"
+  ],
+  "tool_weather": [
+   true,
+   "I'll check the current weather in Lima for you."
+  ],
+  "tool_calc": [
+   true,
+   "[{'id': 'call_nc_46_0', 'type': 'function', 'function': {'name': 'calculator', 'arguments': '{\"expression\": \"17 * 23 + 5\"}'}}]"
+  ],
+  "tool_pick": [
+   true,
+   "I'll read the file for you."
+  ],
+  "tool_think": [
+   true,
+   "[{'id': 'call_nc_48_0', 'type': 'function', 'function': {'name': 'calculator', 'arguments': '{\"expression\": \"2**20 - 12345\"}'}}]"
+  ],
+  "tool_result": [
+   true,
+   "7"
+  ],
+  "json_object": [
+   false,
+   "HTTP 400: {\"error\":{\"message\":\"response_format is not supported by standalone --port; use serve.server for structured outputs\",\"type\":\"invalid_request_error\"}}"
+  ],
+  "json_primes": [
+   false,
+   "HTTP 400: {\"error\":{\"message\":\"response_format is not supported by standalone --port; use serve.server for structured outputs\",\"type\":\"invalid_request_error\"}}"
+  ],
+  "json_schema": [
+   false,
+   "HTTP 400: {\"error\":{\"message\":\"response_format is not supported by standalone --port; use serve.server for structured outputs\",\"type\":\"invalid_request_error\"}}"
+  ],
+  "vision_circle": [
+   true,
+   "Circle, red"
+  ],
+  "vision_square": [
+   true,
+   "Square, blue"
+  ],
+  "vision_triangle": [
+   true,
+   "Triangle green"
+  ]
+ },
+ "ok": "35/43",
+ "failed": {
+  "ar_mul": "14348231",
+  "ar_mod": "0",
+  "ar_sum": "1800",
+  "sci_gas": "249420",
+  "sci_ohm": "0.5",
+  "json_object": "HTTP 400: {\"error\":{\"message\":\"response_format is not supported by standalone --",
+  "json_primes": "HTTP 400: {\"error\":{\"message\":\"response_format is not supported by standalone --",
+  "json_schema": "HTTP 400: {\"error\":{\"message\":\"response_format is not supported by standalone --"
+ },
+ "turns": [
+  [
+   "text 1",
+   15,
+   0,
+   0.61,
+   "This text is about the user asking for a one-sentence summary of a text, but no text was actually provided."
+  ],
+  [
+   "text 2",
+   51,
+   13,
+   0.4,
+   "I don't see any setting mentioned in the provided text."
+  ],
+  [
+   "other chat",
+   9,
+   0,
+   0.4,
+   "Here are three colours:\n\n1. **Red**\n2. **Blue**\n3. **Green**"
+  ],
+  [
+   "text 3, after another chat",
+   73,
+   0,
+   0.42,
+   "I don't see any setting mentioned in the provided text."
+  ],
+  [
+   "picture 1",
+   6309,
+   0,
+   21.75,
+   "The picture shows a **green triangle** on a white background."
+  ],
+  [
+   "picture 2",
+   6334,
+   0,
+   19.57,
+   "Green"
+  ]
+ ],
+ "long": [
+  [
+   true,
+   253703,
+   0,
+   403.59,
+   "9278"
+  ],
+  [
+   true,
+   253704,
+   0,
+   391.85,
+   "9112"
+  ],
+  [
+   true,
+   253704,
+   0,
+   391.61,
+   "1452"
+  ],
+  [
+   true,
+   253703,
+   0,
+   392.29,
+   "8026"
+  ]
+ ],
+ "desk_run": {
+  "seconds": 1846,
+  "late": 1,
+  "worst_ms": 92.58
+ },
+ "rss_gib": null,
+ "min_available_gib": 19.8,
+ "swapout_mib": 173
+}

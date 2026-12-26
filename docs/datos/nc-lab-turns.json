@@ -1,0 +1,87 @@
+{
+ "arm": "lab",
+ "when": "2026-12-24 04:53:52",
+ "load_s": 180,
+ "desk_load": {
+  "seconds": 180,
+  "late": 6,
+  "worst_ms": 86.29
+ },
+ "prefill": [],
+ "decode": [],
+ "items": {
+  "vision_circle": [
+   true,
+   "Circle, red"
+  ],
+  "vision_square": [
+   true,
+   "Square, blue"
+  ],
+  "vision_triangle": [
+   true,
+   "Triangle green"
+  ]
+ },
+ "ok": "3/3",
+ "failed": {},
+ "turns": [
+  [
+   "text 1",
+   13749,
+   0,
+   29.45,
+   "This text is a technical documentation excerpt for the Strata AI inference engine, detailing various performance optimiz"
+  ],
+  [
+   "text 2",
+   13799,
+   13747,
+   0.49,
+   "`STRATA_ROUTE_TAIL_SKIP`"
+  ],
+  [
+   "other chat",
+   9,
+   0,
+   0.67,
+   "Here are three colours:\n\n1. **Red**\n2. **Blue**\n3. **Green**"
+  ],
+  [
+   "text 3, after another chat",
+   13818,
+   13797,
+   0.43,
+   "`STRATA_ADAPT_OVERLAP`"
+  ],
+  [
+   "text 4",
+   13837,
+   13816,
+   0.42,
+   "`STRATA_STAGE_PIN`"
+  ],
+  [
+   "picture 1",
+   6581,
+   0,
+   14.91,
+   "The picture shows a **green triangle** on a white background."
+  ],
+  [
+   "picture 2",
+   6606,
+   0,
+   13.3,
+   "Green"
+  ]
+ ],
+ "desk_run": {
+  "seconds": 110,
+  "late": 2,
+  "worst_ms": 24.44
+ },
+ "rss_gib": null,
+ "min_available_gib": 20.0,
+ "swapout_mib": 25
+}

@@ -1,0 +1,76 @@
+{
+ "arm": "offsys",
+ "when": "2026-12-24 03:40:25",
+ "load_s": 196,
+ "desk_load": {
+  "seconds": 196,
+  "late": 9,
+  "worst_ms": 47.22
+ },
+ "prefill": [
+  [
+   6500,
+   517
+  ],
+  [
+   13374,
+   528
+  ],
+  [
+   9044,
+   520
+  ]
+ ],
+ "decode": [
+  [
+   "day",
+   300,
+   48.7,
+   "# Cómo funciona un frigorífico y por qué gasta más en verano\n\n## 1. Principio básico: el ciclo de refrigeración\n\nUn frigorífico no \"produce frío\", sino que **extrae calor** del interior y lo expulsa a"
+  ],
+  [
+   "day",
+   300,
+   60.9,
+   "# LRU Cache with Time-to-Live (TTL)\n\nHere's a complete implementation using a doubly-linked list for O(1) LRU operations and a heap for efficient TTL expiration.\n\n## Implementation\n\n```python\nimport h"
+  ],
+  [
+   "day",
+   300,
+   56.9,
+   "# Problema: Alcance de dos trenes\n\n## Datos del problema\n\n- **Tren 1:** Sale a las 9:15 a 80 km/h\n- **Tren 2:** Sale a las 10:00 a 110 km/h\n- Ambos viajan por la misma vía (el segundo persigue al prim"
+  ],
+  [
+   "day",
+   300,
+   46.6,
+   "# The Lighthouse Keeper's Letter\n\nOld Elias had kept the lighthouse at Grey Point for forty-three years, and in all that time, the sea had never given him anything but salt spray and the occasional sh"
+  ],
+  [
+   "tech",
+   300,
+   62.7,
+   "# LRU Cache Implementation with Tests\n\nHere's a complete LRU (Least Recently Used) cache implementation in Python with comprehensive tests:\n\n## LRU Cache Class\n\n```python\nclass Node:\n    \"\"\"Doubly lin"
+  ],
+  [
+   "tech",
+   300,
+   55.9,
+   "# B-Tree Insertion: Step-by-Step Explanation\n\n## Overview\n\nA B-tree insertion works by **descending to the correct leaf node**, then **splitting nodes on the way back up** if they overflow. The key in"
+  ],
+  [
+   "tech",
+   300,
+   62.4,
+   "# C Function to Parse an INI File\n\nHere's a complete implementation that parses INI files with support for sections, key-value pairs, comments, and whitespace handling:\n\n```c\n#include <stdio.h>\n#inclu"
+  ]
+ ],
+ "desk_run": {
+  "seconds": 103,
+  "late": 0,
+  "worst_ms": 4.95
+ },
+ "rss_gib": null,
+ "min_available_gib": 20.4,
+ "swapout_mib": 52
+}

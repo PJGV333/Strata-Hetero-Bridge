@@ -1,0 +1,87 @@
+{
+ "arm": "off",
+ "when": "2026-12-24 04:48:19",
+ "load_s": 183,
+ "desk_load": {
+  "seconds": 182,
+  "late": 6,
+  "worst_ms": 62.27
+ },
+ "prefill": [],
+ "decode": [],
+ "items": {
+  "vision_circle": [
+   true,
+   "Circle, red."
+  ],
+  "vision_square": [
+   true,
+   "Square, blue"
+  ],
+  "vision_triangle": [
+   true,
+   "Triangle green"
+  ]
+ },
+ "ok": "3/3",
+ "failed": {},
+ "turns": [
+  [
+   "text 1",
+   13749,
+   0,
+   25.66,
+   "The text is a technical documentation excerpt describing Strata's performance optimization settings, hardware-specific c"
+  ],
+  [
+   "text 2",
+   13789,
+   13747,
+   0.4,
+   "`STRATA_ROUTE_TAIL_SKIP`"
+  ],
+  [
+   "other chat",
+   9,
+   0,
+   0.45,
+   "Here are three colours:\n\n1. **Red**\n2. **Blue**\n3. **Green**"
+  ],
+  [
+   "text 3, after another chat",
+   13808,
+   0,
+   25.66,
+   "`STRATA_ADAPT_OVERLAP`"
+  ],
+  [
+   "text 4",
+   13827,
+   13806,
+   0.32,
+   "`STRATA_STAGER_SSD`"
+  ],
+  [
+   "picture 1",
+   6309,
+   0,
+   20.77,
+   "The picture shows a **green triangle** on a white background."
+  ],
+  [
+   "picture 2",
+   6334,
+   0,
+   19.64,
+   "Green"
+  ]
+ ],
+ "desk_run": {
+  "seconds": 141,
+  "late": 0,
+  "worst_ms": 5.1
+ },
+ "rss_gib": null,
+ "min_available_gib": 19.9,
+ "swapout_mib": 192
+}

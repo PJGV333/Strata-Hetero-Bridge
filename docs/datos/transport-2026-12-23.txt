@@ -1,0 +1,105 @@
+=== inproc 0 1
+canAccessPeer A->B 1  B->A 1
+  A->B pinned host, dev->host             51216 B       21.9 us    2.34 GB/s
+  A->B pinned host, host->dev             51216 B       19.4 us    2.64 GB/s
+  A->B pinned host, dev->host            204864 B       21.3 us    9.60 GB/s
+  A->B pinned host, host->dev            204864 B       42.9 us    4.77 GB/s
+  A->B pinned host, dev->host            256080 B       22.2 us   11.53 GB/s
+  A->B pinned host, host->dev            256080 B       50.7 us    5.05 GB/s
+  A->B pinned host, dev->host          67108864 B     1313.5 us   51.09 GB/s
+  A->B pinned host, host->dev          67108864 B    10267.4 us    6.54 GB/s
+  A->B pinned host, dev->host         268435456 B     5240.4 us   51.22 GB/s
+  A->B pinned host, host->dev         268435456 B    41047.9 us    6.54 GB/s
+  B->A pinned host, dev->host             51216 B       45.5 us    1.12 GB/s
+  B->A pinned host, host->dev             51216 B       18.9 us    2.71 GB/s
+  B->A pinned host, dev->host            204864 B       92.6 us    2.21 GB/s
+  B->A pinned host, host->dev            204864 B       25.1 us    8.18 GB/s
+  B->A pinned host, dev->host            256080 B      100.1 us    2.56 GB/s
+  B->A pinned host, host->dev            256080 B       15.1 us   16.97 GB/s
+  B->A pinned host, dev->host          67108864 B    10003.0 us    6.71 GB/s
+  B->A pinned host, host->dev          67108864 B     1769.0 us   37.94 GB/s
+  B->A pinned host, dev->host         268435456 B    39809.9 us    6.74 GB/s
+  B->A pinned host, host->dev         268435456 B     4903.4 us   54.75 GB/s
+  A->B hipMemcpyPeer                      51216 B       48.5 us    1.06 GB/s
+  A->B hipMemcpyPeer                     204864 B      117.6 us    1.74 GB/s
+  A->B hipMemcpyPeer                     256080 B      142.4 us    1.80 GB/s
+  A->B hipMemcpyPeer                   67108864 B    32481.8 us    2.07 GB/s
+  A->B hipMemcpyPeer                  268435456 B   129913.8 us    2.07 GB/s
+  B->A hipMemcpyPeer                      51216 B       64.4 us    0.79 GB/s
+  B->A hipMemcpyPeer                     204864 B       87.5 us    2.34 GB/s
+  B->A hipMemcpyPeer                     256080 B       94.7 us    2.70 GB/s
+  B->A hipMemcpyPeer                   67108864 B    10068.3 us    6.67 GB/s
+  B->A hipMemcpyPeer                  268435456 B    40211.9 us    6.68 GB/s
+  peer copy content A->B: 0 wrong bytes of 268435456
+=== ipc 0 1
+  proc A: dev->shared pinned              51216 B       22.2 us    2.31 GB/s
+  proc A: dev->shared pinned             204864 B       26.6 us    7.70 GB/s
+  proc A: dev->shared pinned             256080 B       19.6 us   13.06 GB/s
+  proc A: dev->shared pinned           67108864 B     1574.8 us   42.61 GB/s
+  proc A: dev->shared pinned          268435456 B     5968.6 us   44.97 GB/s
+  hipIpcGetMemHandle in A: no error
+  proc B: shared pinned->dev              51216 B       20.4 us    2.51 GB/s
+  proc B: shared pinned->dev             204864 B       43.6 us    4.70 GB/s
+  proc B: shared pinned->dev             256080 B       51.5 us    4.97 GB/s
+  proc B: shared pinned->dev           67108864 B    10278.9 us    6.53 GB/s
+  proc B: shared pinned->dev          268435456 B    41059.8 us    6.54 GB/s
+  A(VRAM)->shared->B(VRAM) content: 0 wrong bytes of 268435456
+  hipIpcOpenMemHandle in B (other GPU): invalid argument
+  process ping-pong (shared memory, spin): median 0.07 us, p99 0.11 us
+  child status 0
+=== ipc 0 1, both GPUs visible
+  proc A: dev->shared pinned              51216 B       15.7 us    3.26 GB/s
+  proc A: dev->shared pinned             204864 B       18.8 us   10.88 GB/s
+  proc A: dev->shared pinned             256080 B       20.2 us   12.70 GB/s
+  proc A: dev->shared pinned           67108864 B     1673.3 us   40.11 GB/s
+  proc A: dev->shared pinned          268435456 B     6049.2 us   44.38 GB/s
+  hipIpcGetMemHandle in A: no error
+  proc B: shared pinned->dev              51216 B       20.3 us    2.52 GB/s
+  proc B: shared pinned->dev             204864 B       43.4 us    4.72 GB/s
+  proc B: shared pinned->dev             256080 B       51.4 us    4.98 GB/s
+  proc B: shared pinned->dev           67108864 B    10277.6 us    6.53 GB/s
+  proc B: shared pinned->dev          268435456 B    41047.4 us    6.54 GB/s
+  A(VRAM)->shared->B(VRAM) content: 0 wrong bytes of 268435456
+  hipIpcOpenMemHandle in B (other GPU): invalid argument
+  process ping-pong (shared memory, spin): median 0.08 us, p99 0.12 us
+  child status 0
+=== ipc 1 0, both GPUs visible
+  proc A: dev->shared pinned              51216 B       45.5 us    1.12 GB/s
+  proc A: dev->shared pinned             204864 B       92.9 us    2.20 GB/s
+  proc A: dev->shared pinned             256080 B      100.5 us    2.55 GB/s
+  proc A: dev->shared pinned           67108864 B     9953.7 us    6.74 GB/s
+  proc A: dev->shared pinned          268435456 B    39778.6 us    6.75 GB/s
+  hipIpcGetMemHandle in A: no error
+  proc B: shared pinned->dev              51216 B       10.7 us    4.80 GB/s
+  proc B: shared pinned->dev             204864 B       14.8 us   13.80 GB/s
+  proc B: shared pinned->dev             256080 B       19.8 us   12.90 GB/s
+  proc B: shared pinned->dev           67108864 B     1336.0 us   50.23 GB/s
+  proc B: shared pinned->dev          268435456 B     5327.5 us   50.39 GB/s
+  A(VRAM)->shared->B(VRAM) content: 0 wrong bytes of 268435456
+  hipIpcOpenMemHandle in B (other GPU): invalid argument
+  process ping-pong (shared memory, spin): median 0.07 us, p99 0.11 us
+  child status 0
+== 0 1 both
+  hipIpcGetMemHandle in A: no error
+  A(VRAM)->shared->B(VRAM) content: 0 wrong bytes of 268435456
+  open on visible device 0 of 2, flags 0: invalid argument
+  open on visible device 0 of 2, flags 1: no error
+  hipIpcOpenMemHandle in B (other GPU): no error
+  proc B: IPC peer VRAM->dev              51216 B       39.1 us    1.31 GB/s
+  proc B: IPC peer VRAM->dev             204864 B       62.5 us    3.28 GB/s
+  proc B: IPC peer VRAM->dev             256080 B       70.7 us    3.62 GB/s
+  proc B: IPC peer VRAM->dev           67108864 B    10283.6 us    6.53 GB/s
+  proc B: IPC peer VRAM->dev          268435456 B    40940.1 us    6.56 GB/s
+  IPC content: 0 wrong bytes of 268435456
+== 1 0 both
+  hipIpcGetMemHandle in A: no error
+  A(VRAM)->shared->B(VRAM) content: 0 wrong bytes of 268435456
+  open on visible device 0 of 2, flags 0: invalid argument
+  open on visible device 0 of 2, flags 1: no error
+  hipIpcOpenMemHandle in B (other GPU): no error
+  proc B: IPC peer VRAM->dev              51216 B       80.7 us    0.63 GB/s
+  proc B: IPC peer VRAM->dev             204864 B      187.1 us    1.09 GB/s
+  proc B: IPC peer VRAM->dev             256080 B      223.7 us    1.14 GB/s
+  proc B: IPC peer VRAM->dev           67108864 B    49088.5 us    1.37 GB/s
+  proc B: IPC peer VRAM->dev          268435456 B   196362.1 us    1.37 GB/s
+  IPC content: 0 wrong bytes of 268435456
