@@ -49,6 +49,13 @@ class Patches(unittest.TestCase):
                     subprocess.run(["tar", "x", "-C", t], input=tar, check=True); git(t, "init", "-q")
                     for x in L: r = subprocess.run(["git", "apply", str(R / "patches" / fam / f"{x['id']}.patch")], cwd=t, capture_output=True, text=True); self.assertEqual(r.returncode, 0, f"{x['id']} on {tag}: {r.stderr[:300]}")
 
+    @unittest.skipUnless(os.environ.get("STRATA_SRC"), "STRATA_SRC is not set")
+    def test_the_ncx_extension_fits(self):
+        with tempfile.TemporaryDirectory() as t:
+            tar = subprocess.run(["git", "archive", "v0.2.44", "engine/src/nemochonk"], cwd=os.environ["STRATA_SRC"], check=True, capture_output=True).stdout
+            subprocess.run(["tar", "x", "-C", t], input=tar, check=True); git(t, "init", "-q")
+            r = subprocess.run(["git", "apply", "--check", str(R / "extensions/ncx-peer/strata-v0.2.44.patch")], cwd=t, capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stderr)
+
 
 class Updates(unittest.TestCase):
     """A small official repository with two versions; the compiler and the start check are simulated."""

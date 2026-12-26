@@ -1,0 +1,56 @@
+diff --git a/engine/src/nemochonk/hip/CMakeLists.txt b/engine/src/nemochonk/hip/CMakeLists.txt
+index d7a789f..6298671 100644
+--- a/engine/src/nemochonk/hip/CMakeLists.txt
++++ b/engine/src/nemochonk/hip/CMakeLists.txt
+@@ -106,9 +106,19 @@ set(_ncx_cu ${_nc_dir}/ncx/ncx_main.cu ${_nc_dir}/ncx/ncx_kernels.cu)
+ set_source_files_properties(${_ncx_cu} PROPERTIES LANGUAGE HIP)
+ set(_ncx_vis ${_nc_dir}/ncx/ncx_vision.cu)
+ set_source_files_properties(${_ncx_vis} PROPERTIES LANGUAGE HIP)
+-add_executable(ncx ${_ncx_cu} ${_ncx_vis} ${_nc_dir}/ncx/ncx_pack.cpp ${_nc_dir}/ncx/ncx_peer_hip_stub.cpp ${_nc_dir}/ncx/ncx_vision_cpu.cpp ${_nc_dir}/ncx/ncx_vision_img.cpp)
++# Strata-Hetero-Bridge: a folder with an implementation of ncx_peer.hpp for two AMD cards; empty = the stub (one card)
++set(NCX_PEER_HIP_DIR "" CACHE PATH "implementation of ncx_peer.hpp for HIP")
++set(_ncx_peer ${_nc_dir}/ncx/ncx_peer_hip_stub.cpp)
++if(NCX_PEER_HIP_DIR)
++  set(_ncx_peer ${NCX_PEER_HIP_DIR}/ncx_peer_hip.cu ${NCX_PEER_HIP_DIR}/ncx_peer_kernels_hip.cu)
++  set_source_files_properties(${_ncx_peer} PROPERTIES LANGUAGE HIP)
++endif()
++add_executable(ncx ${_ncx_cu} ${_ncx_vis} ${_nc_dir}/ncx/ncx_pack.cpp ${_ncx_peer} ${_nc_dir}/ncx/ncx_vision_cpu.cpp ${_nc_dir}/ncx/ncx_vision_img.cpp)
+ target_include_directories(ncx PRIVATE ${_engine_root}/third_party/stb)
+ target_include_directories(ncx PRIVATE ${_nc_dir}/ncx)
++if(NCX_PEER_HIP_DIR)
++  target_compile_definitions(ncx PRIVATE NCX_HIP_PEER_POOL=1)
++endif()
+ target_link_libraries(ncx PRIVATE nemochonk_core ncx_zstd)
+ if(WIN32)
+   target_link_libraries(ncx PRIVATE ws2_32)
+diff --git a/engine/src/nemochonk/ncx/ncx_main.cu b/engine/src/nemochonk/ncx/ncx_main.cu
+index e1439c8..86996df 100644
+--- a/engine/src/nemochonk/ncx/ncx_main.cu
++++ b/engine/src/nemochonk/ncx/ncx_main.cu
+@@ -5776,7 +5776,7 @@ int main(int argc, char** argv) {
+     double vram_cap = 0, ram_gib_arg = -1, plan_total = 0, vram_cap1 = 0, peer_share0_arg = -1;
+     int peer_dev_arg = -1;
+     bool peer_staged_arg = false;
+-#if !defined(STRATA_USE_HIP)
++#if !defined(STRATA_USE_HIP) || defined(NCX_HIP_PEER_POOL)
+     const char* pool_env = std::getenv("NCX_PEER_POOL");
+     bool peer_pool_arg = pool_env && std::strcmp(pool_env, "1") == 0;
+ #endif
+@@ -5829,7 +5829,7 @@ int main(int argc, char** argv) {
+         else if (a == "--no-pred") no_pred_arg = true;
+         else if (a == "--peer-device") peer_dev_arg = std::atoi(nx().c_str());
+         else if (a == "--peer-auto") peer_dev_arg = -2;
+-#if !defined(STRATA_USE_HIP)
++#if !defined(STRATA_USE_HIP) || defined(NCX_HIP_PEER_POOL)
+         else if (a == "--peer-pool") peer_pool_arg = true;
+ #endif
+         else if (a == "--peer-staged") peer_staged_arg = true;
+@@ -5908,7 +5908,7 @@ int main(int argc, char** argv) {
+     e.vram_cap_gib = vram_cap;
+     e.peer_dev = (cmd == "plan" ? -1 : peer_dev_arg);
+     e.peer_staged = peer_staged_arg;
+-#if !defined(STRATA_USE_HIP)
++#if !defined(STRATA_USE_HIP) || defined(NCX_HIP_PEER_POOL)
+     e.peer_pool = e.peer_dev >= 0 && peer_pool_arg;
+ #endif
+     e.peer_share0 = peer_share0_arg;
