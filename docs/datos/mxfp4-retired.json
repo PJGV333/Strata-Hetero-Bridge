@@ -1,0 +1,32 @@
+{
+ "model": "NemoChonk-Nano-95B-A7B-Preview, BF16 + MXFP4",
+ "source": "https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+ "revision": "1fd59fdbdeaf2ce69d2b8f5305eae3b13aa32770",
+ "removed": "2026-12-25",
+ "replaced_by": "GSQ-RCO IQ3_S (ISTA-DASLab), strata-nemochonk 0.1.96",
+ "why": "docs/NCX-2026-12-25.md",
+ "note": "sha256 published by Hugging Face at download time; sizes checked before removal, hashes not recomputed",
+ "files": [
+  {
+   "file": "NemoChonk-Nano-95B-A7B-Preview-BF16-MXFP4-00001-of-00002.gguf",
+   "bytes": 44512362816,
+   "sha256_published": "1ed7ebcfbf6e71d366292fbb37fa30d6721efb4ff415cfe0ca19a47eb0afa243"
+  },
+  {
+   "file": "NemoChonk-Nano-95B-A7B-Preview-BF16-MXFP4-00002-of-00002.gguf",
+   "bytes": 13512370848,
+   "sha256_published": "c420b9e43fd2e9b1bae913feb8ca063809289f9a518c48956349a042071d5d3f"
+  },
+  {
+   "file": "mmproj-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf",
+   "bytes": 3375477952,
+   "sha256_published": "1847b8f580e0e21db79bda4a613ea1ab3593f52e69ff21d2e363e9718c391c1a"
+  },
+  {
+   "file": "mtp-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf",
+   "bytes": 5113057216,
+   "sha256_published": "8ac64ac87a2836c355194b049c6fd6ca1151acab45318385743f5adf7cea3c74"
+  }
+ ],
+ "last_engine": "Strata v0.2.42 + patches (Bridge build p7e20ce)"
+}

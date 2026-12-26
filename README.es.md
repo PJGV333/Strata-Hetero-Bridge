@@ -9,6 +9,10 @@ prueba el resultado y solo entonces lo activa. **No** es una distribución ofici
 > **Experimental.** Desarrollado y medido en un único PC: RX 9070 XT (gfx1201) + RX 6750 XT (gfx1031), Ryzen 9 7950X, 62 GB de RAM, Linux.
 > Otras combinaciones están sin probar. Todavía no hay versión estable.
 
+> **¿Te hace falta?** Para NemoChonk, en ese PC, no: el motor oficial de Strata para una tarjeta (NCX, v0.2.44) con archivos GSQ-RCO IQ3_S saca la misma nota
+> que MXFP4 en dos tarjetas, genera 1,7–2,1 veces más rápido y lee 3–4 veces más rápido. Ese PC lo usa desde el 25-12-2026: [comparación](docs/NCX-2026-12-25.md).
+> Bridge sigue sirviendo para archivos MXFP4, para modelos que solo caben en dos tarjetas desiguales y por sus pruebas, que valen para cualquier motor.
+
 ## Cómo funciona
 - **RX 9070 XT:** atención, capas densas, KV, borrador y los expertos más usados.
 - **RX 6750 XT:** más expertos, calculados donde están guardados; por el bus PCIe solo pasan activaciones.

@@ -9,6 +9,10 @@ tests the result and only then makes it current. It is **not** an official Strat
 > **Experimental.** Developed and measured on a single PC: RX 9070 XT (gfx1201) + RX 6750 XT (gfx1031), Ryzen 9 7950X, 62 GB of RAM, Linux.
 > Other combinations are untested. There is no stable release yet.
 
+> **Do you need it?** For NemoChonk, on the PC above, no: Strata's own one-card engine (NCX, v0.2.44) with GSQ-RCO IQ3_S files scored the same as
+> MXFP4 on two cards, writes 1.7–2.1 times faster and reads prompts 3–4 times faster. That PC switched to it on 2026-12-25 ([comparison, Spanish](docs/NCX-2026-12-25.md)).
+> Bridge remains useful for MXFP4 files, for models that only fit on two unequal cards, and for its engine-independent tests.
+
 ## How it works
 
 ```
@@ -43,10 +47,25 @@ python3 shb.py run                     # OpenAI-compatible API at http://127.0.0
 
 | Strata | Patches apply | Compiled and tested here |
 |---|---|---|
-| v0.2.42 | yes | yes, current |
+| v0.2.42 | yes | yes |
 | v0.2.43, v0.2.44 | yes (checked by CI) | no: this engine's source did not change |
 
-## Measured results
+## Measured: official NCX against Bridge
+262,144-token context, `q8_0` KV, 2026-12-25; single runs of `probes/bench.py`.
+
+| | MXFP4, Bridge, two cards | IQ3_S, official NCX, 9070 XT | IQ3_S, NCX + [helper card](extensions/ncx-peer) |
+|---|---:|---:|---:|
+| Decode, temperature 0 / 1 (tok/s) | 50.7 / 50.5 | **105.5 / 87.9** | 114.9 / 87.2 |
+| Prompt of 15K / 58K tokens (tok/s) | 657 / 589 | **2069 / 1991** | 910 / – |
+| 7-turn coding task (s) | 32.2 | **13.8** | 17.6 |
+| `quality_run`, 43 | 35 (3 misses: no `response_format`) | 36 | 36 |
+| `quality_extra`, 43, two passes | 40, 38 | 41, 41 | – |
+| Coding questions at temperature 1, 3 seeds | 44/45 | 44/45 | – |
+| Lowest available RAM in 10 min of use (GiB) | 13.7 | 10.6 | – |
+
+These samples are too small to rank the two in quality: they show no visible loss, not an improvement.
+
+## Measured: the patches
 NemoChonk-Nano-95B-A7B-Preview, BF16 + MXFP4 GGUF, 262,144-token context, `q8_0` KV, 2026-12-25. One PC, one engine at a time.
 
 | | Unpatched | Patched |
@@ -65,6 +84,10 @@ The first row depends mostly on not rereading conversations. Details, causes and
 ## Patches
 Three, in `patches/`, listed in `patches/manifest.json` with their purpose, versions, acceptance test and the condition for removing each.
 They touch the server, a memory leak and a conversation cache; none changes the model's arithmetic. If one does not fit a new version, the build stops and the current one stays.
+
+## Tests for any engine
+Against any OpenAI-compatible server that is already running: `probes/bench.py` (speed), `python3 -m probes.quality_run` and `probes.quality_extra` (answers),
+`probes.soak_any` (stability). `--port` and `--out` in all of them. They run code written by the model: use them on a machine where that is acceptable.
 
 ## Limitations
 - The engine rejects `response_format` (strict JSON).

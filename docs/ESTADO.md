@@ -1,7 +1,8 @@
 # Estado y uso
 
 25-12-2026. Bridge compila el código oficial de Strata para `gfx1201;gfx1031`, con tres parches propios (`patches/README.md`), y lo sirve con las dos tarjetas.
-Hoy sirve un modelo: **NemoChonk Nano 95B MXFP4**, motor v0.2.42 (0.1.94), sin firma oficial por ser una compilación propia.
+**Hoy no lo usa ningún perfil de este equipo.** NemoChonk pasó el 25-12-2026 a IQ3_S con el motor oficial en la 9070 sola ([NCX-2026-12-25.md](NCX-2026-12-25.md)); los pesos MXFP4 y las compilaciones locales se borraron.
+Lo que sigue describe el motor de dos tarjetas para quien tenga archivos MXFP4. `extensions/ncx-peer` lleva la segunda tarjeta al motor nuevo: funciona, pero no compensa.
 
 ## Uso
 Lo normal es el icono **Strata** (iniciar) y **Actualizar Strata** (`~/Strata-Launcher/docs/GUIA.md`). A mano, desde esta carpeta:
@@ -22,7 +23,7 @@ Si un parche no encaja en una versión nueva, `update` se detiene y la activa si
 `update` no compila si la versión oficial no toca los archivos de NemoChonk. Si los toca exige tres pruebas con los ajustes
 actuales: calidad (43 preguntas), contexto completo y 10 minutos de uso continuo; en total, cerca de una hora.
 
-## NemoChonk, 262.144 tokens
+## NemoChonk MXFP4, 262.144 tokens
 
 | | |
 |---|---:|
@@ -42,7 +43,6 @@ conversaciones que dejas a medias (hasta 2 GiB) y vuelve a ellas en ~0,2 s; se p
 Otra entrada en `families` de `dual.json`: programa, carpeta de CMake, archivos de código que lo componen, opciones que
 necesita, plantilla de `~/Strata-Launcher/configs`, puerto y límites. Cada una lleva su propia versión activa y anterior.
 
-- **NemoChonk en formato ncx / GSQ-RCO:** el oficial ya trae ese camino (`engine/src/nemochonk/ncx`), con caché de conversaciones en RAM. No está compilado ni probado, y no se han descargado sus pesos.
 - **Swift Qwen4 y Muse** se quedan en motores oficiales de una tarjeta: en pareja, Swift no genera más rápido y lee a la mitad; Muse cabe entero en la 9070.
 
 ## Memoria y fluidez

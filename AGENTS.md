@@ -3,7 +3,7 @@ Bridge compila el código oficial para gfx1201 + gfx1031, más los pocos parches
 valida. Un parche nuevo se propone antes, va en un archivo aparte, se mide contra el motor sin él y se explica en `patches/README.md`.
 No edites `work/src` a mano ni dejes cambios ahí.
 
-- Hoy sirve un solo modelo: NemoChonk. Flash Next se retiró el 24-12-2026: no lo compiles ni lo valides. Un modelo futuro es otra entrada de `families` en `dual.json`.
+- Desde el 25-12-2026 ningún perfil local usa Bridge: NemoChonk va con el motor oficial NCX (`docs/NCX-2026-12-25.md`). No descargues MXFP4 ni compiles sin que se pida. Flash Next se retiró el 24-12-2026: no lo compiles ni lo valides. Un modelo futuro es otra entrada de `families` en `dual.json`.
 - Todo pasa por `shb.py` (`check`, `build`, `validate`, `soak`, `update`, `rollback`, con `--family`). Los ajustes están en `dual.json`.
 - Una compilación solo se activa con `promote`, que exige las tres pruebas con los ajustes actuales. No relajes `min_available_gib` ni `max_swapout_mib`.
 - `engines/` conserva la actual y una anterior por familia. `work/` y `state/` son desechables: no guardes ahí nada único.
